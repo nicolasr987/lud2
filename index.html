@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Simulador de Ambientes &amp; Multi Split — Samsung</title>
+    <meta name="description" content="Ferramenta interativa para vendedores de Ar Condicionado recomendarem Multi Split e Cassettes." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<header>
+    <h1>❄️ Simulador de Projetos AVAC</h1>
+    <span class="badge">DESIGN & VENDAS 3D</span>
+    <div style="flex:1"></div>
+    <button id="btnAudio" class="audio-btn" title="Alternar Som/Música">
+        <span class="icon">🔇</span> <span id="lblAudio">Som Desligado</span>
+    </button>
+    <audio id="audioLofi" loop src="https://cdn.pixabay.com/download/audio/2022/05/27/audio_1808fbf07a.mp3?filename=lofi-study-112191.mp3" crossorigin="anonymous"></audio>
+</header>
+
+<div class="app">
+    <aside class="panel" id="panel">
+        <div>
+            <div class="section-title">🏢 Ambientes do Projeto</div>
+            <div class="room-tabs" id="roomTabs"></div>
+            <button id="btnAddRoom" class="btn-add-room">+ Adicionar Nova Sala</button>
+        </div>
+
+        <div>
+            <div class="section-title">🎨 Design & Câmara 3D</div>
+            <div class="input-group" style="margin-bottom:0.5rem">
+                <div class="input-wrap slider-wrap">
+                    <label for="camRotate">Girar Câmara (°)</label>
+                    <input type="range" id="camRotate" min="-90" max="0" value="-45" title="Arraste para girar a perspetiva da sala">
+                </div>
+            </div>
+            <div class="input-group">
+                <div class="color-picker-wrap">
+                    <input type="color" id="colorFloor" value="#bae6fd">
+                    <label for="colorFloor">Chão</label>
+                </div>
+                <div class="color-picker-wrap">
+                    <input type="color" id="colorWall" value="#ffffff">
+                    <label for="colorWall">Paredes</label>
+                </div>
+            </div>
+        </div>
+
+        <div>
+            <div class="section-title">📐 Dimensões <span id="currentRoomName">da Sala</span></div>
+            <div class="input-group">
+                <div class="input-wrap"><label>Largura (m)</label><input id="inWidth" type="number" min="1" max="30" value="6" /></div>
+                <div class="input-wrap"><label>Comprimento (m)</label><input id="inLength" type="number" min="1" max="30" value="8" /></div>
+            </div>
+        </div>
+
+        <div class="input-group">
+            <div class="input-wrap"><label>Região</label><select id="selRegion"><option value="norte">Quente</option><option value="sudeste">Misto</option><option value="sul">Frio</option></select></div>
+            <div class="input-wrap"><label>Sol</label><select id="selSun"><option value="0">Baixo</option><option value="800">Alto</option></select></div>
+        </div>
+
+        <div>
+            <div class="section-title">🛠️ Planta & Mobiliário</div>
+            <div class="toolbar">
+                <button class="tool-btn" data-tool="move" id="btnMove" title="Pegar e largar objeto noutro sítio"><span class="emoji">🖐️</span>Mover Objeto</button>
+                <button class="tool-btn" data-tool="eraser" title="Remover item"><span class="emoji">🗑️</span>Borracha</button>
+                <button class="tool-btn" data-tool="desk"><span class="emoji">🪑</span>Mesa</button>
+                <button class="tool-btn" data-tool="sofa"><span class="emoji">🛋️</span>Sofá</button>
+                <button class="tool-btn" data-tool="person"><span class="emoji">🧍</span>Pessoa</button>
+                <button class="tool-btn" data-tool="electronic"><span class="emoji">💻</span>Computador</button>
+                <button class="tool-btn" data-tool="server"><span class="emoji">🗄️</span>Bastidor IT</button>
+                <button class="tool-btn" data-tool="plant"><span class="emoji">🪴</span>Planta</button>
+                <button class="tool-btn" data-tool="window" style="grid-column: span 2;"><span class="emoji">🪟</span>Janela na Parede</button>
+            </div>
+        </div>
+
+        <div class="result-card" id="resultCard">
+            <div class="result-inner">
+                <div class="section-title">🎯 Solução Recomendada</div>
+                <div class="sys-block">
+                    <div class="sys-label">UNIDADE EXTERIOR (SISTEMA TOTAL)</div>
+                    <div class="btu-big" id="sysBtu">0 <span style="font-size:.9rem">BTU</span></div>
+                    <div class="line-name" id="sysName">Multi Split (FJM)</div>
+                </div>
+                <div class="sys-block" style="margin-top:1rem; padding-top:1rem; border-top:1px solid rgba(255,255,255,0.1)">
+                    <div class="sys-label" id="roomLabelBtu">UNIDADE INTERIOR (SALA ATUAL)</div>
+                    <div class="btu-exact" id="roomExactBtu">Carga: 0 BTU</div>
+                    <div class="line-name" style="margin-top:4px;" id="roomName">Cassette 1 Via</div>
+                </div>
+                <div class="action-btns">
+                    <button id="btnAiPitch" class="ai-btn">✨ Argumento de Venda</button>
+                    <a id="btnProductLink" href="#" target="_blank" class="link-btn">🛒 Ver Produto Oficial</a>
+                </div>
+                <div id="aiResponse" class="ai-box"></div>
+            </div>
+        </div>
+    </aside>
+
+    <main class="stage" id="stageArea">
+        <div class="iso-wrapper">
+            <div class="iso-scene" id="isoScene">
+                <div class="wall wall-back" id="wallBack"></div>
+                <div class="wall wall-left" id="wallLeft"></div>
+                <div class="grid" id="grid"></div>
+            </div>
+        </div>
+        <div id="moveIndicator" class="moving-indicator">A mover item...</div>
+    </main>
+</div>
+
+<div class="tip" id="tip"></div>
+
+<script src="script.js"></script>
+</body>
+</html>
